@@ -48,14 +48,12 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 <h1>ALMOG FITNESS</h1>
 <p>YOUR FITNESS JOURNEY STARTS HERE</p>
 </header>
-
 <nav>
 <button class="active" onclick="showPage('A',this)">אימון A</button>
 <button onclick="showPage('B',this)">אימון B</button>
 <button onclick="showPage('history',this)">היסטוריה</button>
 <button onclick="showPage('progress',this)">התקדמות</button>
 </nav>
-
 <main>
 <section id="A">
 <h2>אימון A</h2>
@@ -63,19 +61,16 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 <div id="listA"></div>
 <button class="action primary" onclick="saveWorkout('A')">שמירת אימון A</button>
 </section>
-
 <section id="B" class="hidden">
 <h2>אימון B</h2>
 <p class="muted">אימון לכל הגוף · 2 סטים לכל תרגיל</p>
 <div id="listB"></div>
 <button class="action primary" onclick="saveWorkout('B')">שמירת אימון B</button>
 </section>
-
 <section id="history" class="hidden">
 <h2>היסטוריית אימונים</h2>
 <div id="historyList"></div>
 </section>
-
 <section id="progress" class="hidden">
 <h2>מעקב והתקדמות</h2>
 <div class="card">
@@ -119,7 +114,8 @@ B:[
 {name:"עליות תאומים – Calf Raises",sets:2,reps:15,weight:"משקל גוף",search:["calf raise","standing calf raise"],instructions:"עמוד יציב, עלה על קצות האצבעות, עצור לשנייה והורד את העקבים באיטיות. השתמש בתמיכה לשיווי משקל."}
 ]};
 
-const imageRoot="https://raw.githubusercontent.com/MarvinNazari/exercise-images/main/";
+const dataUrl="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json";
+const imageRoot="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
 let exerciseLibrary=[];
 
 function showPage(id,btn){
@@ -165,21 +161,18 @@ return (s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 }
 
 function findExercise(ex){
-if(!exerciseLibrary.length)return null;
-const names=[ex.name.split("–")[1].trim(),...ex.search].map(normalize);
+const targets=[ex.name.split("–")[1]||"",...ex.search].map(normalize).filter(Boolean);
 let best=null,bestScore=0;
 for(const item of exerciseLibrary){
-const itemNames=[item.name,...(item.aliases||[])].map(normalize);
+const candidate=normalize(item.name);
 let score=0;
-for(const target of names){
-for(const candidate of itemNames){
+for(const target of targets){
 if(candidate===target)score=Math.max(score,100);
-else if(candidate.includes(target)||target.includes(candidate))score=Math.max(score,75);
+else if(candidate.includes(target)||target.includes(candidate))score=Math.max(score,80);
 else{
 const words=target.match(/[a-z]+/g)||[];
 const hits=words.filter(w=>w.length>2&&candidate.includes(w)).length;
-if(words.length)score=Math.max(score,Math.round(60*hits/words.length));
-}
+if(words.length)score=Math.max(score,Math.round(65*hits/words.length));
 }
 }
 if(score>bestScore){bestScore=score;best=item;}
@@ -194,25 +187,22 @@ const img=document.createElement("img");
 img.alt=frame==="start"?"תנוחת התחלה":"תנוחת סיום";
 img.loading="lazy";
 img.src=imageRoot+path;
-img.onerror=()=>{
-wait.textContent="התמונה לא זמינה";
-};
+img.onerror=()=>{wait.textContent="תמונת התרגיל אינה זמינה";};
 img.onload=()=>wait.replaceWith(img);
 }
 
 async function loadExerciseImages(){
 try{
-const response=await fetch(imageRoot+"exercises.json");
-if(!response.ok)throw new Error("לא ניתן לטעון את מאגר התמונות");
+const response=await fetch(dataUrl);
+if(!response.ok)throw new Error("Image database unavailable");
 const data=await response.json();
-exerciseLibrary=data.exercises||[];
+exerciseLibrary=Array.isArray(data)?data:(data.exercises||[]);
 for(const key of ["A","B"]){
 for(let i=0;i<plans[key].length;i++){
-const ex=plans[key][i];
-const match=findExercise(ex);
-if(match&&match.images){
-putImage(key,i,"start",match.images.start||match.images.hold);
-putImage(key,i,"end",match.images.end||match.images.hold||match.images.start);
+const match=findExercise(plans[key][i]);
+if(match&&Array.isArray(match.images)&&match.images.length){
+putImage(key,i,"start",match.images[0]);
+putImage(key,i,"end",match.images[1]||match.images[0]);
 }else{
 ["start","end"].forEach(frame=>{
 const el=document.getElementById("imgwait_"+key+"_"+i+"_"+frame);
@@ -222,7 +212,7 @@ if(el)el.textContent="לא נמצאה תמונת הדגמה לתרגיל זה";
 }
 }
 }catch(error){
-document.querySelectorAll(".demo-wait").forEach(el=>el.textContent="לא ניתן לטעון תמונה כרגע");
+document.querySelectorAll(".demo-wait").forEach(el=>el.textContent="לא ניתן לטעון תמונות כרגע");
 console.log(error);
 }
 }
