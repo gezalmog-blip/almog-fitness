@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -46,7 +47,6 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 <h1>ALMOG FITNESS</h1>
 <p>YOUR FITNESS JOURNEY STARTS HERE</p>
 </header>
-
 <nav>
 <button class="active" onclick="showPage('A',this)">אימון A</button>
 <button onclick="showPage('B',this)">אימון B</button>
@@ -61,7 +61,6 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 <div id="listA"></div>
 <button class="action primary" onclick="saveWorkout('A')">שמירת אימון A</button>
 </section>
-
 <section id="B" class="hidden">
 <h2>אימון B</h2>
 <p class="muted">תוכנית אימון לכל הגוף · מתחילים · 2 סטים לכל תרגיל</p>
@@ -73,7 +72,6 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 <h2>היסטוריית אימונים</h2>
 <div id="historyList"></div>
 </section>
-
 <section id="progress" class="hidden">
 <h2>מעקב והתקדמות</h2>
 <div class="card">
@@ -95,7 +93,6 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 </section>
 </main>
 <footer>ALMOG FITNESS · PERSONAL TRAINING TRACKER</footer>
-
 <script>
 const plans={
 A:[
@@ -184,11 +181,13 @@ document.getElementById("historyList").innerHTML=history.length?history.map((h,i
 <div class="muted">הושלמו ${h.completed} מתוך ${h.total} תרגילים</div>
 <button class="action" onclick="deleteWorkout(${i})">מחיקת רישום</button></div>`).join(""):"<p class='muted'>עדיין לא נשמרו אימונים.</p>";
 }
+
 function deleteWorkout(i){
 if(!confirm("למחוק את הרישום?"))return;
 const h=JSON.parse(localStorage.getItem("almog_history")||"[]");
 h.splice(i,1);localStorage.setItem("almog_history",JSON.stringify(h));renderHistory();
 }
+
 function saveBodyWeight(){
 const weight=parseFloat(document.getElementById("bodyWeight").value);
 const date=document.getElementById("bodyDate").value||new Date().toISOString().slice(0,10);
@@ -201,13 +200,14 @@ document.getElementById("bodyWeight").value="";
 renderProgress();
 alert("המשקל נשמר!");
 }
+
 function renderProgress(){
 const h=JSON.parse(localStorage.getItem("almog_history")||"[]");
 const w=JSON.parse(localStorage.getItem("almog_weights")||"[]");
 document.getElementById("totalWorkouts").textContent=h.length;
 document.getElementById("latestWeight").textContent=w.length?w[w.length-1].weight+" ק\"ג":"--";
 document.getElementById("weightHistory").innerHTML=w.length?w.slice().reverse().map((x)=>`
-<div class="history-item">${new Date(x.date+"T12:00:00").toLocaleDateString("he-IL")} 
+<div class="history-item">${new Date(x.date+"T12:00:00").toLocaleDateString("he-IL")}
 <strong class="bronze">${x.weight} ק"ג</strong></div>`).join(""):"<p class='muted'>עדיין לא הוזנו נתוני משקל.</p>";
 }
 
