@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
@@ -21,8 +20,11 @@ h2{color:var(--bronze);font-size:21px}
 h3{margin:5px 0 12px}
 .card{background:var(--panel);border:1px solid #383027;border-radius:13px;padding:14px;margin:12px 0}
 .exercise-head{display:flex;gap:12px;align-items:center}
-.exercise-head img,.exercise-head .placeholder{width:105px;height:105px;object-fit:contain;background:#fff;border-radius:9px;flex-shrink:0}
-.exercise-head .placeholder{background:#292929;display:grid;place-items:center;font-size:35px}
+.exercise-head img,.exercise-head .placeholder{width:110px;height:110px;object-fit:cover;background:#141414;border:1px solid #4a3b28;border-radius:9px;flex-shrink:0;cursor:pointer;transition:transform 0.15s}
+.exercise-head img:active{transform:scale(0.96)}
+.exercise-head img.fallback-img{object-fit:contain;background:#fff}
+.exercise-head .placeholder{background:#292929;display:grid;place-items:center;font-size:35px;cursor:default}
+.zoom-hint{font-size:11px;color:var(--bronze);margin-top:4px;display:block}
 .muted{color:var(--muted);font-size:13px;line-height:1.6}
 .bronze{color:var(--bronze)}
 .instructions{line-height:1.7;font-size:14px;margin:12px 0}
@@ -38,6 +40,13 @@ input{width:100%;padding:11px;background:#101010;border:1px solid #514331;border
 .hidden{display:none}
 .history-item{border-bottom:1px solid #39332b;padding:12px 0}
 footer{text-align:center;color:#777;padding:25px;font-size:12px}
+
+/* Lightbox להגדלת תמונה בלחיצה */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.hidden{display:none}
+.modal img{max-width:100%;max-height:80vh;border-radius:12px;border:1px solid var(--bronze)}
+.modal-title{color:var(--bronze);font-weight:bold;margin-top:12px;text-align:center;font-size:16px}
+.modal-close{margin-top:14px;background:var(--bronze);color:#111;border:none;border-radius:8px;padding:10px 24px;font-weight:bold;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -95,18 +104,26 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 </section>
 </main>
 
+<!-- חלון הגדלת תמונה -->
+<div id="imgModal" class="modal hidden" onclick="closeModal()">
+<img id="modalImg" src="" alt="">
+<div id="modalTitle" class="modal-title"></div>
+<button class="modal-close" onclick="closeModal()">סגור</button>
+</div>
+
 <footer>ALMOG FITNESS · PERSONAL TRAINING TRACKER</footer>
 
 <script>
 const plans={
 A:[
-{name:"לחיצת רגליים – Leg Press",sets:2,reps:12,weight:"40–60",instructions:"שב במכשיר כשהגב צמוד למשענת. הנח את כפות הרגליים ברוחב הכתפיים. הורד את המשקל בשליטה עד לכיפוף נוח בברכיים ודחוף חזרה בלי לנעול את הברכיים.",search:"leg press"},
-{name:"לחיצת חזה – Chest Press",sets:2,reps:12,weight:"10–20",instructions:"כוון את הידיות לגובה אמצע החזה. דחוף קדימה עד כמעט יישור המרפקים וחזור לאט. שמור על הגב צמוד למשענת.",search:"chest press"},
-{name:"משיכת פולי עליון – Lat Pulldown",sets:2,reps:12,weight:"15–25",instructions:"אחוז במוט מעט רחב מרוחב הכתפיים. משוך לכיוון החזה העליון תוך הורדת המרפקים. החזר באיטיות בלי להתנדנד.",search:"lat pulldown"},
-{name:"כפיפת ברכיים – Leg Curl",sets:2,reps:12,weight:"10–20",instructions:"כוון את כרית המכשיר מעל העקבים. כופף את הברכיים והבא את העקבים לכיוון הישבן. החזר לאט.",search:"leg curl"},
-{name:"חתירה בישיבה – Seated Row",sets:2,reps:12,weight:"15–25",instructions:"שב זקוף, אחוז בידיות ומשוך לכיוון הבטן. הצמד את המרפקים לגוף וכנס מעט את השכמות. חזור לאט.",search:"seated row"},
-{name:"לחיצת כתפיים – Shoulder Press",sets:2,reps:10,weight:"5–15",instructions:"כוון את הידיות לגובה הכתפיים. דחוף כלפי מעלה עד כמעט יישור המרפקים והורד בשליטה. אל תקשת את הגב.",search:"shoulder press"},
-{name:"כפיפות בטן – Abdominal Crunch",sets:2,reps:12,weight:"משקל גוף",instructions:"שכב במכשיר או על מזרן, כווץ את שרירי הבטן והרם מעט את פלג הגוף העליון. אל תמשוך בצוואר. חזור באיטיות.",search:"ab crunch machine"}
+{name:"לחיצת רגליים – Leg Press",sets:2,reps:12,weight:"40–60",img:"images/leg-press.jpg",instructions:"שב במכשיר כשהגב צמוד למשענת. הנח את כפות הרגליים ברוחב הכתפיים. הורד את המשקל בשליטה עד לכיפוף נוח בברכיים ודחוף חזרה בלי לנעול את הברכיים.",search:"leg press"},
+{name:"לחיצת חזה – Chest Press",sets:2,reps:12,weight:"10–20",img:"images/chest-press.jpg",instructions:"כוון את הידיות לגובה אמצע החזה. דחוף קדימה עד כמעט יישור המרפקים וחזור לאט. שמור על הגב צמוד למשענת.",search:"chest press"},
+{name:"משיכת פולי עליון – Lat Pulldown",sets:2,reps:12,weight:"15–25",img:"images/lat-pulldown.jpg",instructions:"אחוז במוט מעט רחב מרוחב הכתפיים. משוך לכיוון החזה העליון תוך הורדת המרפקים. החזר באיטיות בלי להתנדנד.",search:"lat pulldown"},
+{name:"כפיפת ברכיים – Leg Curl",sets:2,reps:12,weight:"10–20",img:"images/leg-curl.png",instructions:"כוון את כרית המכשיר מעל העקבים. כופף את הברכיים והבא את העקבים לכיוון הישבן. החזר לאט.",search:"leg curl"},
+{name:"חתירה בישיבה – Seated Row",sets:2,reps:12,weight:"15–25",img:"images/seated-row.jpg",instructions:"שב זקוף, אחוז בידיות ומשוך לכיוון הבטן. הצמד את המרפקים לגוף וכנס מעט את השכמות. חזור לאט.",search:"seated row"},
+{name:"לחיצת כתפיים – Shoulder Press",sets:2,reps:10,weight:"5–15",img:"images/shoulder-press.jpg",instructions:"כוון את הידיות לגובה הכתפיים. דחוף כלפי מעלה עד כמעט יישור המרפקים והורד בשליטה. אל תקשת את הגב.",search:"shoulder press"},
+{name:"כפיפות בטן – Abdominal Crunch",sets:2,reps:12,weight:"משקל גוף",img:"images/ab-crunch.png",instructions:"שכב במכשיר או על מזרן, כווץ את שרירי הבטן והרם מעט את פלג הגוף העליון. אל תמשוך בצוואר. חזור באיטיות.",search:"ab crunch machine"},
+{name:"סיום: 10 דקות הליכה על ההליכון",sets:1,reps:"10 דק'",weight:"משקל גוף",img:"images/treadmill-finish.jpg",instructions:"סיום האימון ב-10 דקות הליכה בקצב מתון ונוח על ההליכון לשחרור והורדת דופק הדרגתית.",search:"treadmill"}
 ],
 B:[
 {name:"פשיטת ברכיים – Leg Extension",sets:2,reps:12,weight:"10–20",instructions:"שב כשהגב צמוד למשענת והכרית מעל הקרסוליים. יישר את הברכיים בשליטה והורד באיטיות.",search:"leg extension"},
@@ -118,6 +135,16 @@ B:[
 {name:"עליות תאומים – Calf Raises",sets:2,reps:15,weight:"משקל גוף",instructions:"עמוד יציב, עלה על קצות האצבעות, עצור לשנייה והורד את העקבים באיטיות. השתמש בתמיכה לשיווי משקל.",search:"standing calf raise"}
 ]
 };
+
+function openModal(src,title){
+document.getElementById("modalImg").src=src;
+document.getElementById("modalTitle").textContent=title;
+document.getElementById("imgModal").classList.remove("hidden");
+}
+
+function closeModal(){
+document.getElementById("imgModal").classList.add("hidden");
+}
 
 function showPage(id,btn){
 document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
@@ -136,12 +163,18 @@ plans[key].forEach((ex,i)=>{
 const val=saved[i]||{};
 const card=document.createElement("div");
 card.className="card";
+
+const mediaHtml=ex.img
+? `<img id="media_${key}_${i}" src="${ex.img}" alt="${ex.name}" onclick="openModal('${ex.img}','${ex.name.replace(/'/g,"\\'")}')" onerror="handleLocalImgError(this,'${key}',${i})">`
+: `<div class="placeholder" id="media_${key}_${i}">🏋️</div>`;
+
 card.innerHTML=`
 <div class="exercise-head">
-<div class="placeholder" id="placeholder_${key}_${i}">🏋️</div>
+${mediaHtml}
 <div><h3>${i+1}. ${ex.name}</h3>
 <div class="muted">סטים: ${ex.sets} · חזרות: ${ex.reps}</div>
 <div class="muted">משקל התחלה מומלץ: <span class="bronze">${ex.weight} ק"ג</span></div>
+${ex.img?'<span class="zoom-hint">לחץ על התמונה להגדלה</span>':''}
 </div></div>
 <div class="instructions">${ex.instructions}</div>
 <div class="inputs">
@@ -153,6 +186,14 @@ card.innerHTML=`
 container.appendChild(card);
 card.querySelectorAll("input").forEach(input=>input.addEventListener("change",()=>saveDraft(key)));
 });
+}
+
+function handleLocalImgError(imgEl,key,i){
+const fallback=document.createElement("div");
+fallback.className="placeholder";
+fallback.id="media_"+key+"_"+i;
+fallback.textContent="🏋️";
+imgEl.replaceWith(fallback);
 }
 
 function saveDraft(key){
@@ -173,7 +214,7 @@ const data=JSON.parse(localStorage.getItem("almog_inputs_"+key)||"{}");
 const completed=Object.values(data).filter(x=>x.done).length;
 if(completed===0&&!confirm("לא סומנו תרגילים כהושלמו. לשמור בכל זאת?"))return;
 const history=JSON.parse(localStorage.getItem("almog_history")||"[]");
-history.unshift({type:key,date:new Date().toLocaleDateString("he-IL"),time:new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"}),completed:completed,total:7,details:data});
+history.unshift({type:key,date:new Date().toLocaleDateString("he-IL"),time:new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"}),completed:completed,total:plans[key].length,details:data});
 localStorage.setItem("almog_history",JSON.stringify(history));
 alert("האימון נשמר בהצלחה!");
 }
@@ -217,7 +258,7 @@ document.getElementById("weightHistory").innerHTML=w.length?w.slice().reverse().
 <strong class="bronze">${x.weight} ק"ג</strong></div>`).join(""):"<p class='muted'>עדיין לא הוזנו נתוני משקל.</p>";
 }
 
-async function loadExerciseImages(){
+async function loadFallbackExerciseImages(){
 const base="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/";
 try{
 const response=await fetch(base+"dist/exercises.json");
@@ -227,6 +268,7 @@ const normalize=s=>(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 
 Object.keys(plans).forEach(key=>{
 plans[key].forEach((ex,i)=>{
+if(ex.img)return; // דילוג על תרגילים שכבר יש להם תמונה מקומית
 const search=normalize(ex.search);
 let match=exercises.find(item=>normalize(item.name)===search);
 if(!match){
@@ -239,12 +281,15 @@ if(!match){
 const first=search.split(/(?=[a-z])/)[0];
 match=exercises.find(item=>normalize(item.name).includes(first));
 }
-const placeholder=document.getElementById("placeholder_"+key+"_"+i);
-if(match&&match.images&&match.images.length&&placeholder){
+const placeholder=document.getElementById("media_"+key+"_"+i);
+if(match&&match.images&&match.images.length&&placeholder&&placeholder.classList.contains("placeholder")){
+const imgUrl=base+"exercises/"+match.images[0];
 const img=document.createElement("img");
-img.src=base+"exercises/"+match.images[0];
+img.src=imgUrl;
 img.alt=ex.name;
+img.className="fallback-img";
 img.loading="lazy";
+img.onclick=()=>openModal(imgUrl,ex.name);
 img.onerror=()=>{
 const fallback=document.createElement("div");
 fallback.className="placeholder";
@@ -264,7 +309,7 @@ document.getElementById("bodyDate").value=new Date().toISOString().slice(0,10);
 renderPlan("A");
 renderPlan("B");
 renderProgress();
-loadExerciseImages();
+loadFallbackExerciseImages();
 </script>
 </body>
 </html>
