@@ -41,7 +41,6 @@ input{width:100%;padding:11px;background:#101010;border:1px solid #514331;border
 .history-item{border-bottom:1px solid #39332b;padding:12px 0}
 footer{text-align:center;color:#777;padding:25px;font-size:12px}
 
-/* Lightbox להגדלת תמונה בלחיצה */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal.hidden{display:none}
 .modal img{max-width:100%;max-height:80vh;border-radius:12px;border:1px solid var(--bronze)}
@@ -104,7 +103,6 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 </section>
 </main>
 
-<!-- חלון הגדלת תמונה -->
 <div id="imgModal" class="modal hidden" onclick="closeModal()">
 <img id="modalImg" src="" alt="">
 <div id="modalTitle" class="modal-title"></div>
@@ -116,14 +114,14 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 <script>
 const plans={
 A:[
-{name:"לחיצת רגליים – Leg Press",sets:2,reps:12,weight:"40–60",img:"images/leg-press.jpg",instructions:"שב במכשיר כשהגב צמוד למשענת. הנח את כפות הרגליים ברוחב הכתפיים. הורד את המשקל בשליטה עד לכיפוף נוח בברכיים ודחוף חזרה בלי לנעול את הברכיים.",search:"leg press"},
-{name:"לחיצת חזה – Chest Press",sets:2,reps:12,weight:"10–20",img:"images/chest-press.jpg",instructions:"כוון את הידיות לגובה אמצע החזה. דחוף קדימה עד כמעט יישור המרפקים וחזור לאט. שמור על הגב צמוד למשענת.",search:"chest press"},
-{name:"משיכת פולי עליון – Lat Pulldown",sets:2,reps:12,weight:"15–25",img:"images/lat-pulldown.jpg",instructions:"אחוז במוט מעט רחב מרוחב הכתפיים. משוך לכיוון החזה העליון תוך הורדת המרפקים. החזר באיטיות בלי להתנדנד.",search:"lat pulldown"},
-{name:"כפיפת ברכיים – Leg Curl",sets:2,reps:12,weight:"10–20",img:"images/leg-curl.png",instructions:"כוון את כרית המכשיר מעל העקבים. כופף את הברכיים והבא את העקבים לכיוון הישבן. החזר לאט.",search:"leg curl"},
-{name:"חתירה בישיבה – Seated Row",sets:2,reps:12,weight:"15–25",img:"images/seated-row.jpg",instructions:"שב זקוף, אחוז בידיות ומשוך לכיוון הבטן. הצמד את המרפקים לגוף וכנס מעט את השכמות. חזור לאט.",search:"seated row"},
-{name:"לחיצת כתפיים – Shoulder Press",sets:2,reps:10,weight:"5–15",img:"images/shoulder-press.jpg",instructions:"כוון את הידיות לגובה הכתפיים. דחוף כלפי מעלה עד כמעט יישור המרפקים והורד בשליטה. אל תקשת את הגב.",search:"shoulder press"},
-{name:"כפיפות בטן – Abdominal Crunch",sets:2,reps:12,weight:"משקל גוף",img:"images/ab-crunch.png",instructions:"שכב במכשיר או על מזרן, כווץ את שרירי הבטן והרם מעט את פלג הגוף העליון. אל תמשוך בצוואר. חזור באיטיות.",search:"ab crunch machine"},
-{name:"סיום: 10 דקות הליכה על ההליכון",sets:1,reps:"10 דק'",weight:"משקל גוף",img:"images/treadmill-finish.jpg",instructions:"סיום האימון ב-10 דקות הליכה בקצב מתון ונוח על ההליכון לשחרור והורדת דופק הדרגתית.",search:"treadmill"}
+{name:"לחיצת רגליים – Leg Press",sets:2,reps:12,weight:"40–60",img:"IMG_6876.jpeg",instructions:"שב במכשיר כשהגב צמוד למשענת. הנח את כפות הרגליים ברוחב הכתפיים. הורד את המשקל בשליטה עד לכיפוף נוח בברכיים ודחוף חזרה בלי לנעול את הברכיים.",search:"leg press"},
+{name:"לחיצת חזה – Chest Press",sets:2,reps:12,weight:"10–20",img:"IMG_6877.jpeg",instructions:"כוון את הידיות לגובה אמצע החזה. דחוף קדימה עד כמעט יישור המרפקים וחזור לאט. שמור על הגב צמוד למשענת.",search:"chest press"},
+{name:"משיכת פולי עליון – Lat Pulldown",sets:2,reps:12,weight:"15–25",img:"IMG_6878.jpeg",instructions:"אחוז במוט מעט רחב מרוחב הכתפיים. משוך לכיוון החזה העליון תוך הורדת המרפקים. החזר באיטיות בלי להתנדנד.",search:"lat pulldown"},
+{name:"כפיפת ברכיים – Leg Curl",sets:2,reps:12,weight:"10–20",img:"IMG_6880.jpeg",instructions:"כוון את כרית המכשיר מעל העקבים. כופף את הברכיים והבא את העקבים לכיוון הישבן. החזר לאט.",search:"leg curl"},
+{name:"חתירה בישיבה – Seated Row",sets:2,reps:12,weight:"15–25",img:"IMG_6881.jpeg",instructions:"שב זקוף, אחוז בידיות ומשוך לכיוון הבטן. הצמד את המרפקים לגוף וכנס מעט את השכמות. חזור לאט.",search:"seated row"},
+{name:"לחיצת כתפיים – Shoulder Press",sets:2,reps:10,weight:"5–15",img:"D700017C-1C22-47EC-BC82-FBF91D070D0.jpeg",instructions:"כוון את הידיות לגובה הכתפיים. דחוף כלפי מעלה עד כמעט יישור המרפקים והורד בשליטה. אל תקשת את הגב.",search:"shoulder press"},
+{name:"כפיפות בטן – Abdominal Crunch",sets:2,reps:12,weight:"משקל גוף",img:"DB5CE09A-8BB1-49BD-964D-6D8488E881.jpeg",instructions:"שכב במכשיר או על מזרן, כווץ את שרירי הבטן והרם מעט את פלג הגוף העליון. אל תמשוך בצוואר. חזור באיטיות.",search:"ab crunch machine"},
+{name:"סיום: 10 דקות הליכה על ההליכון",sets:1,reps:"10 דק'",weight:"משקל גוף",img:"treadmill-finish.jpg",instructions:"סיום האימון ב-10 דקות הליכה בקצב מתון ונוח על ההליכון לשחרור והורדת דופק הדרגתית.",search:"treadmill"}
 ],
 B:[
 {name:"פשיטת ברכיים – Leg Extension",sets:2,reps:12,weight:"10–20",instructions:"שב כשהגב צמוד למשענת והכרית מעל הקרסוליים. יישר את הברכיים בשליטה והורד באיטיות.",search:"leg extension"},
@@ -268,7 +266,7 @@ const normalize=s=>(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 
 Object.keys(plans).forEach(key=>{
 plans[key].forEach((ex,i)=>{
-if(ex.img)return; // דילוג על תרגילים שכבר יש להם תמונה מקומית
+if(ex.img)return;
 const search=normalize(ex.search);
 let match=exercises.find(item=>normalize(item.name)===search);
 if(!match){
