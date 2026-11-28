@@ -1,1 +1,133 @@
 
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>Almog Fitness</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;padding:20px 0}
+h1{color:#d5ad65;margin:0;font-size:30px}
+.sub{color:#aaa;margin-top:8px}
+.tabs{display:flex;gap:8px;margin:20px 0}
+button{border:0;border-radius:10px;padding:13px;background:#292929;color:white;font-size:16px;cursor:pointer}
+.tabs button{flex:1}
+button.active,.gold{background:#c49a50;color:#111;font-weight:bold}
+.card{background:#1c1c1c;border:1px solid #333;border-radius:14px;padding:16px;margin:12px 0}
+.exercise{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.exercise strong{display:block;margin-bottom:6px}
+.small{color:#aaa;font-size:13px}
+input{width:75px;background:#111;color:white;border:1px solid #555;border-radius:8px;padding:10px;text-align:center}
+label{color:#bbb;font-size:13px}
+.wide{width:100%;margin-top:12px}
+h2{color:#d5ad65}
+.hidden{display:none}
+.done{accent-color:#c49a50;width:20px;height:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>ALMOG FITNESS</h1>
+<div class="sub">תוכנית האימונים האישית שלי</div>
+</header>
+
+<div class="tabs">
+<button id="tabA" class="active" onclick="showPlan('A')">אימון A</button>
+<button id="tabB" onclick="showPlan('B')">אימון B</button>
+<button onclick="showPage('history')">היסטוריה</button>
+</div>
+
+<main id="workout">
+<h2 id="planTitle">אימון A</h2>
+<div id="exerciseList"></div>
+<button class="gold wide" onclick="saveWorkout()">סיום ושמירת אימון</button>
+</main>
+
+<section id="history" class="hidden">
+<h2>היסטוריית אימונים</h2>
+<div id="historyList"></div>
+</section>
+
+<section class="card">
+<h2>מעקב משקל גוף</h2>
+<label>משקל נוכחי בק"ג</label><br>
+<input id="bodyWeight" type="number" placeholder="105">
+<button class="gold" onclick="saveWeight()">שמירת משקל</button>
+<div id="weightHistory" class="small"></div>
+</section>
+
+<script>
+const plans={
+A:[
+["לחיצת רגליים","2 × 12"],
+["לחיצת חזה במכונה","2 × 12"],
+["משיכת פולי עליון","2 × 12"],
+["כפיפת ברכיים במכונה","2 × 12"],
+["חתירה בישיבה","2 × 12"],
+["לחיצת כתפיים","2 × 10"],
+["כפיפות בטן","2 × 12"]
+],
+B:[
+["פשיטת ברכיים","2 × 12"],
+["לחיצת חזה בשיפוע","2 × 12"],
+["פרפר הפוך","2 × 12"],
+["היפ טראסט","2 × 12"],
+["כפיפת מרפקים בכבל","2 × 12"],
+["פשיטת מרפקים בפולי","2 × 12"],
+["תאומים","2 × 15"]
+]};
+let currentPlan="A";
+function showPlan(p){
+currentPlan=p;
+document.getElementById("workout").classList.remove("hidden");
+document.getElementById("history").classList.add("hidden");
+document.getElementById("planTitle").textContent="אימון "+p;
+document.getElementById("tabA").classList.toggle("active",p==="A");
+document.getElementById("tabB").classList.toggle("active",p==="B");
+document.getElementById("exerciseList").innerHTML=plans[p].map((e,i)=>`
+<div class="card">
+<div class="exercise">
+<div><strong>${i+1}. ${e[0]}</strong><div class="small">${e[1]} חזרות</div></div>
+<input type="checkbox" class="done" aria-label="בוצע">
+</div>
+<div style="margin-top:14px">
+<label>משקל (ק"ג)</label>
+<input type="number" id="weight${i}" placeholder="0">
+<label>חזרות</label>
+<input type="number" id="reps${i}" placeholder="12">
+</div>
+</div>`).join("");
+}
+function showPage(page){
+document.getElementById("workout").classList.add("hidden");
+document.getElementById("history").classList.remove("hidden");
+document.getElementById("historyList").innerHTML=(JSON.parse(localStorage.getItem("workouts")||"[]").reverse().map(w=>`
+<div class="card"><strong>אימון ${w.plan}</strong><div class="small">${w.date}</div>${w.items.map(x=>`<div>${x.name}: ${x.weight||0} ק"ג, ${x.reps||0} חזרות</div>`).join("")}</div>`).join(""))||"עדיין אין אימונים שמורים";
+}
+function saveWorkout(){
+let items=plans[currentPlan].map((e,i)=>({name:e[0],weight:document.getElementById("weight"+i).value,reps:document.getElementById("reps"+i).value,done:document.querySelectorAll(".done")[i].checked}));
+let data=JSON.parse(localStorage.getItem("workouts")||"[]");
+data.push({plan:currentPlan,date:new Date().toLocaleString("he-IL"),items});
+localStorage.setItem("workouts",JSON.stringify(data));
+alert("האימון נשמר בהצלחה!");
+}
+function saveWeight(){
+let v=document.getElementById("bodyWeight").value;
+if(!v)return alert("יש להזין משקל");
+let a=JSON.parse(localStorage.getItem("bodyweights")||"[]");
+a.push({weight:v,date:new Date().toLocaleDateString("he-IL")});
+localStorage.setItem("bodyweights",JSON.stringify(a));
+renderWeights();
+}
+function renderWeights(){
+let a=JSON.parse(localStorage.getItem("bodyweights")||"[]");
+document.getElementById("weightHistory").innerHTML=a.map(x=>x.date+" — "+x.weight+" ק"ג").join("<br>")||"אין מדידות עדיין";
+}
+showPlan("A");renderWeights();
+</script>
+</body>
+</html>
+
