@@ -238,7 +238,60 @@ if(placeholder)placeholder.replaceWith(img);
 }
 
 document.getElementById("bodyDate").value=new Date().toISOString().slice(0,10);
-renderPlan("A");renderPlan("B");renderProgress();loadExerciseImages();
+renderPlan("A");renderPlan("B");renderProgress()
+async function loadExerciseImages(){
+  const imageBase =
+    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+
+  const dataUrl =
+    "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json";
+
+  try {
+    const response = await fetch(dataUrl);
+    if (!response.ok) throw new Error("Could not load exercise data");
+
+    const exercises = await response.json();
+
+    const normalize = s =>
+      (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+    Object.keys(plans).forEach(key => {
+      plans[key].forEach((ex, i) => {
+        const words = ex.search.toLowerCase().split(" ");
+
+        const match = exercises.find(item => {
+          const name = normalize(item.name);
+          return words.every(word =>
+            name.includes(normalize(word))
+          );
+        }) || exercises.find(item =>
+          normalize(item.name).includes(normalize(words[0]))
+        );
+
+        const placeholder = document.getElementById(
+          "placeholder_" + key + "_" + i
+        );
+
+        if (!placeholder || !match || !match.images?.length) return;
+
+        const img = document.createElement("img");
+        img.src = imageBase + match.images[0];
+        img.alt = ex.name;
+        img.loading = "lazy";
+
+        img.onerror = () => {
+          img.replaceWith(placeholder);
+        };
+
+        placeholder.replaceWith(img);
+      });
+    });
+
+  } catch (error) {
+    console.error("Exercise images error:", error);
+  }
+}
+();
 </script>
 </body>
 </html>
